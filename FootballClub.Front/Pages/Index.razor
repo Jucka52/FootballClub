@@ -1,0 +1,29 @@
+@page "/"
+@inject ClubApi Api
+<div class="page-title"><div><h1>Обзор клуба</h1><p class="muted">Состав, календарь и результаты команды</p></div><button class="secondary" @onclick="Load">Обновить данные</button></div>
+@if(error is not null){<div class="error">@error</div>}
+<div class="stats">
+    <div class="stat"><span>Команды</span><strong>@teams.Count</strong></div>
+    <div class="stat"><span>Игроки</span><strong>@players.Count</strong></div>
+    <div class="stat"><span>Матчи</span><strong>@matches.Count</strong></div>
+    <div class="stat"><span>Победы</span><strong>@matches.Count(m=>m.GoalsFor.HasValue && m.GoalsAgainst.HasValue && m.GoalsFor.Value>m.GoalsAgainst.Value)</strong></div>
+</div>
+<div class="overview-grid">
+    <section class="panel leaderboard"><div class="panelhead"><h2>Статистика игроков</h2><a class="text-link" href="players">Весь состав →</a></div>
+        @if(players.Count==0){<div class="empty-state"><span class="empty-number">—</span><h3>Состав ещё не добавлен</h3><p class="muted">Создайте команду, затем добавьте игроков.</p><a class="primary link-button" href="teams">Добавить команду</a></div>}
+        else{<div class="tablewrap"><table><thead><tr><th>Игрок</th><th class="numeric">Голы</th><th class="numeric">Передачи</th></tr></thead><tbody>@foreach(var p in players.OrderByDescending(p=>goals.Count(g=>g.ScorerId==p.Id)).ThenByDescending(p=>goals.Count(g=>g.AssisterId==p.Id))){<tr><td><span class="shirt">@p.Number</span>@p.FullName</td><td class="numeric">@goals.Count(g=>g.ScorerId==p.Id)</td><td class="numeric">@goals.Count(g=>g.AssisterId==p.Id)</td></tr>}</tbody></table></div>}
+    </section>
+    <section class="match-section">
+        <div class="panelhead"><h2>Ближайшие матчи</h2><a class="text-link" href="matches">Календарь →</a></div>
+        @if(Upcoming.Count>0){var next=Upcoming[0];<div class="match-ticket"><div class="ticket-meta"><span>Следующий матч</span><span>@next.Date.ToString("dd.MM.yyyy")</span></div><div class="pitch"><span class="pitch-name">@TeamName(next.TeamId)</span><span class="versus">VS</span><span class="pitch-name">@next.Opponent</span></div><div class="ticket-meta venue">@next.Venue</div></div>}
+        else{<div class="match-ticket"><div class="ticket-meta">Календарь матчей</div><div class="pitch"><span class="pitch-name">Нет<br/>матчей</span><span class="versus">VS</span><span class="pitch-name">—</span></div><div class="ticket-meta"><a href="matches">Запланировать матч →</a></div></div>}
+        @foreach(var m in Upcoming.Skip(1)){<div class="fixture"><strong>@TeamName(m.TeamId) — @m.Opponent</strong><span>@m.Date.ToString("dd.MM.yyyy") · @m.Venue</span></div>}
+    </section>
+</div>
+@code {
+    List<Team> teams=new(); List<Player> players=new(); List<Match> matches=new(); List<Goal> goals=new(); string? error;
+    List<Match> Upcoming => matches.Where(m=>!m.GoalsFor.HasValue).OrderBy(m=>m.Date).Take(5).ToList();
+    string TeamName(Guid id) => teams.FirstOrDefault(t=>t.Id==id)?.Name ?? "—";
+    protected override Task OnInitializedAsync()=>Load();
+    async Task Load(){try{error=null;teams=await Api.List<Team>("teams");players=await Api.List<Player>("players");matches=await Api.List<Match>("matches");goals=await Api.List<Goal>("goals");}catch(Exception e){error="Не удалось загрузить данные. Проверьте запуск API: "+e.Message;}}
+}

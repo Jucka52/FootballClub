@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label":"ClubDesk: API","type":"process","command":"dotnet","args":["run","--project","FootballClub.API","--","--urls","http://localhost:5000"],"options":{"cwd":"${workspaceFolder}","env":{"ASPNETCORE_ENVIRONMENT":"Development"}},"isBackground":true,"problemMatcher":[],"presentation":{"panel":"dedicated","group":"clubdesk","reveal":"always"}},
+    {"label":"ClubDesk: сайт","type":"process","command":"dotnet","args":["run","--project","FootballClub.Front","--","--urls","http://localhost:5002","--ApiBaseUrl","http://localhost:5000/"],"options":{"cwd":"${workspaceFolder}","env":{"ASPNETCORE_ENVIRONMENT":"Development"}},"isBackground":true,"problemMatcher":[],"presentation":{"panel":"dedicated","group":"clubdesk","reveal":"always"}},
+    {"label":"ClubDesk: запустить всё","dependsOn":["ClubDesk: API","ClubDesk: сайт"],"dependsOrder":"parallel","problemMatcher":[]}
+  ]
+}

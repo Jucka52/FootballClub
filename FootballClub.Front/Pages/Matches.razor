@@ -1,0 +1,32 @@
+@page "/matches"
+@inject ClubApi Api
+<div class="page-title"><div><h1>Матчи</h1><p class="muted">Календарь игр и результаты встреч</p></div></div>
+@if(!string.IsNullOrEmpty(error)){<div class="error">@error</div>}
+<div class="panel"><div class="panelhead"><h2>@(item.Id == Guid.Empty ? "Новый матч" : "Редактирование записи")</h2><button class="secondary" @onclick="Reset">Очистить форму</button></div>
+<EditForm Model="item" OnValidSubmit="Save"><DataAnnotationsValidator/><ValidationSummary/><div class="formgrid">
+<label>Команда<InputSelect @bind-Value="item.TeamId"><option value="@Guid.Empty">Выберите команду</option>@foreach(var t in teams){<option value="@t.Id">@t.Name</option>}</InputSelect></label>
+<label>Соперник<InputText @bind-Value="item.Opponent" /></label>
+<label>Дата<InputDate @bind-Value="item.Date" /></label>
+<label>Место проведения<InputText @bind-Value="item.Venue" /></label>
+<label>Голы клуба (пусто — не сыгран)<InputNumber @bind-Value="item.GoalsFor" /></label>
+<label>Голы соперника<InputNumber @bind-Value="item.GoalsAgainst" /></label>
+</div><button class="primary" type="submit" disabled="@busy">Сохранить</button></EditForm></div>
+<div class="panel"><div class="panelhead"><h2>Календарь матчей <span class="count">@items.Count</span></h2><button class="secondary" @onclick="Load" disabled="@busy">Обновить</button></div>
+@if(items.Count == 0){<p class="muted">Записей пока нет. Добавьте первую с помощью формы.</p>}
+else{<div class="tablewrap"><table><thead><tr><th>Дата</th><th>Матч</th><th>Стадион</th><th>Счёт</th><th>Действия</th></tr></thead><tbody>@foreach(var x in items){<tr><td>@x.Date.ToString("dd.MM.yyyy")</td><td>@TeamName(x.TeamId) — @x.Opponent</td><td>@x.Venue</td><td>@(x.GoalsFor.HasValue ? $"{x.GoalsFor}:{x.GoalsAgainst}" : "Запланирован")</td><td class="actions"><button class="secondary" @onclick="()=>Edit(x.Id)" disabled="@busy">Изменить</button><button class="danger" @onclick="()=>AskDelete(x.Id)" disabled="@busy">Удалить</button></td></tr>}</tbody></table></div>}</div>
+@if(pendingDelete is Guid id){<div class="panel confirm"><strong>Удалить выбранную запись?</strong><button class="danger" @onclick="()=>Delete(id)" disabled="@busy">Подтвердить</button><button class="secondary" @onclick="()=>pendingDelete=null">Отмена</button></div>}
+@code {
+    List<Match> items = new();
+    Match item = new();
+    List<Team> teams = new();
+    string error = ""; bool busy; Guid? pendingDelete;
+    string TeamName(Guid id) => teams.FirstOrDefault(x=>x.Id==id)?.Name ?? "—";
+    protected override Task OnInitializedAsync() => Load();
+    async Task Load() { await Execute(async () => { teams = await Api.List<Team>("teams"); items = await Api.List<Match>("matches"); }); }
+    async Task Save() { await Execute(async () => { await Api.Save("matches", item); item = new(); items = await Api.List<Match>("matches"); }); }
+    async Task Edit(Guid id) { await Execute(async () => item = await Api.Get<Match>("matches", id)); }
+    void Reset() { item = new(); error = ""; }
+    void AskDelete(Guid id) => pendingDelete = id;
+    async Task Delete(Guid id) { await Execute(async () => { await Api.Delete("matches", id); pendingDelete = null; if(item.Id==id) item=new(); items = await Api.List<Match>("matches"); }); }
+    async Task Execute(Func<Task> action) { busy = true; error = ""; try { await action(); } catch(Exception e) { error = "Ошибка: " + e.Message; } finally { busy = false; } }
+}

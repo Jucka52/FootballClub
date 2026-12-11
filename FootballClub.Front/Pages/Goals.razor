@@ -1,0 +1,34 @@
+@page "/goals"
+@inject ClubApi Api
+<div class="page-title"><div><h1>Голы и передачи</h1><p class="muted">Протокол голевых событий завершённых матчей</p></div></div>
+@if(!string.IsNullOrEmpty(error)){<div class="error">@error</div>}
+<div class="panel"><div class="panelhead"><h2>@(item.Id == Guid.Empty ? "Новый гол" : "Редактирование записи")</h2><button class="secondary" @onclick="Reset">Очистить форму</button></div>
+<EditForm Model="item" OnValidSubmit="Save"><DataAnnotationsValidator/><ValidationSummary/><div class="formgrid">
+<label>Матч<InputSelect @bind-Value="item.MatchId"><option value="@Guid.Empty">Выберите матч</option>@foreach(var m in matches.Where(x=>x.GoalsFor.HasValue)){<option value="@m.Id">@MatchName(m.Id)</option>}</InputSelect></label>
+<label>Автор гола<InputSelect @bind-Value="item.ScorerId"><option value="@Guid.Empty">Выберите игрока</option>@foreach(var p in EligiblePlayers){<option value="@p.Id">@p.FullName</option>}</InputSelect></label>
+<label>Автор передачи<InputSelect @bind-Value="item.AssisterId"><option value="">Без передачи</option>@foreach(var p in EligiblePlayers){<option value="@p.Id">@p.FullName</option>}</InputSelect></label>
+<label>Минута<InputNumber @bind-Value="item.Minute" /></label>
+</div><button class="primary" type="submit" disabled="@busy">Сохранить</button></EditForm></div>
+<div class="panel"><div class="panelhead"><h2>Голевые события <span class="count">@items.Count</span></h2><button class="secondary" @onclick="Load" disabled="@busy">Обновить</button></div>
+@if(items.Count == 0){<p class="muted">Записей пока нет. Добавьте первую с помощью формы.</p>}
+else{<div class="tablewrap"><table><thead><tr><th>Матч</th><th>Минута</th><th>Автор гола</th><th>Передача</th><th>Действия</th></tr></thead><tbody>@foreach(var x in items){<tr><td>@MatchName(x.MatchId)</td><td>@x.Minute</td><td>@PlayerName(x.ScorerId)</td><td>@(x.AssisterId is Guid a ? PlayerName(a) : "—")</td><td class="actions"><button class="secondary" @onclick="()=>Edit(x.Id)" disabled="@busy">Изменить</button><button class="danger" @onclick="()=>AskDelete(x.Id)" disabled="@busy">Удалить</button></td></tr>}</tbody></table></div>}</div>
+@if(pendingDelete is Guid id){<div class="panel confirm"><strong>Удалить выбранную запись?</strong><button class="danger" @onclick="()=>Delete(id)" disabled="@busy">Подтвердить</button><button class="secondary" @onclick="()=>pendingDelete=null">Отмена</button></div>}
+@code {
+    List<Goal> items = new();
+    Goal item = new();
+    List<Team> teams = new();
+    List<Match> matches = new(); List<Player> players = new();
+    string error = ""; bool busy; Guid? pendingDelete;
+    string TeamName(Guid id) => teams.FirstOrDefault(x=>x.Id==id)?.Name ?? "—";
+    string MatchName(Guid id) { var m = matches.FirstOrDefault(x=>x.Id==id); return m is null ? "—" : $"{TeamName(m.TeamId)} — {m.Opponent} ({m.Date:dd.MM.yyyy})"; }
+    string PlayerName(Guid id) => players.FirstOrDefault(x=>x.Id==id)?.FullName ?? "—";
+    IEnumerable<Player> EligiblePlayers => players.Where(p=>p.TeamId==matches.FirstOrDefault(m=>m.Id==item.MatchId)?.TeamId);
+    protected override Task OnInitializedAsync() => Load();
+    async Task Load() { await Execute(async () => { teams = await Api.List<Team>("teams"); matches = await Api.List<Match>("matches"); players = await Api.List<Player>("players"); items = await Api.List<Goal>("goals"); }); }
+    async Task Save() { await Execute(async () => { await Api.Save("goals", item); item = new(); items = await Api.List<Goal>("goals"); }); }
+    async Task Edit(Guid id) { await Execute(async () => item = await Api.Get<Goal>("goals", id)); }
+    void Reset() { item = new(); error = ""; }
+    void AskDelete(Guid id) => pendingDelete = id;
+    async Task Delete(Guid id) { await Execute(async () => { await Api.Delete("goals", id); pendingDelete = null; if(item.Id==id) item=new(); items = await Api.List<Goal>("goals"); }); }
+    async Task Execute(Func<Task> action) { busy = true; error = ""; try { await action(); } catch(Exception e) { error = "Ошибка: " + e.Message; } finally { busy = false; } }
+}

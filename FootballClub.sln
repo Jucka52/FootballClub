@@ -1,0 +1,34 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FootballClub.Domain", "FootballClub.Domain\FootballClub.Domain.csproj", "{D28ED548-E475-553F-83FE-D114D686F592}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FootballClub.Infrastructure", "FootballClub.Infrastructure\FootballClub.Infrastructure.csproj", "{7736C278-D3FB-5E1C-8E36-C7EB81658524}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FootballClub.API", "FootballClub.API\FootballClub.API.csproj", "{B9BF7E6D-82E9-5081-8628-A28A1AACA08C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FootballClub.Front", "FootballClub.Front\FootballClub.Front.csproj", "{9634091F-B97F-50B4-9FDD-66631D4D7E59}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D28ED548-E475-553F-83FE-D114D686F592}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D28ED548-E475-553F-83FE-D114D686F592}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D28ED548-E475-553F-83FE-D114D686F592}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D28ED548-E475-553F-83FE-D114D686F592}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7736C278-D3FB-5E1C-8E36-C7EB81658524}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7736C278-D3FB-5E1C-8E36-C7EB81658524}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7736C278-D3FB-5E1C-8E36-C7EB81658524}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7736C278-D3FB-5E1C-8E36-C7EB81658524}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B9BF7E6D-82E9-5081-8628-A28A1AACA08C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B9BF7E6D-82E9-5081-8628-A28A1AACA08C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B9BF7E6D-82E9-5081-8628-A28A1AACA08C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B9BF7E6D-82E9-5081-8628-A28A1AACA08C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9634091F-B97F-50B4-9FDD-66631D4D7E59}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9634091F-B97F-50B4-9FDD-66631D4D7E59}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9634091F-B97F-50B4-9FDD-66631D4D7E59}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9634091F-B97F-50B4-9FDD-66631D4D7E59}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
