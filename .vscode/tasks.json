@@ -1,8 +1,50 @@
 {
-  "version": "2.0.0",
-  "tasks": [
-    {"label":"ClubDesk: API","type":"process","command":"dotnet","args":["run","--project","FootballClub.API","--","--urls","http://localhost:5000"],"options":{"cwd":"${workspaceFolder}","env":{"ASPNETCORE_ENVIRONMENT":"Development"}},"isBackground":true,"problemMatcher":[],"presentation":{"panel":"dedicated","group":"clubdesk","reveal":"always"}},
-    {"label":"ClubDesk: сайт","type":"process","command":"dotnet","args":["run","--project","FootballClub.Front","--","--urls","http://localhost:5002","--ApiBaseUrl","http://localhost:5000/"],"options":{"cwd":"${workspaceFolder}","env":{"ASPNETCORE_ENVIRONMENT":"Development"}},"isBackground":true,"problemMatcher":[],"presentation":{"panel":"dedicated","group":"clubdesk","reveal":"always"}},
-    {"label":"ClubDesk: запустить всё","dependsOn":["ClubDesk: API","ClubDesk: сайт"],"dependsOrder":"parallel","problemMatcher":[]}
-  ]
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "ClubDesk: сборка",
+            "type": "process",
+            "command": "dotnet",
+            "args": ["build"],
+            "problemMatcher": []
+        },
+        {
+            "label": "ClubDesk: API",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "run", "--no-build",
+                "--project", "FootballClub.API",
+                "--", "--urls", "http://localhost:5081"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "ClubDesk: сайт",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "run", "--no-build",
+                "--project", "FootballClub.Front",
+                "--", "--urls", "http://localhost:5083",
+                "--ApiBaseUrl", "http://localhost:5081/"
+            ],
+            "options": {
+                "env": {
+                    "ASPNETCORE_ENVIRONMENT": "Development"
+                }
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "ClubDesk: серверы",
+            "dependsOn": ["ClubDesk: API", "ClubDesk: сайт"],
+            "dependsOrder": "parallel"
+        },
+        {
+            "label": "ClubDesk: запустить всё",
+            "dependsOn": ["ClubDesk: сборка", "ClubDesk: серверы"],
+            "dependsOrder": "sequence"
+        }
+    ]
 }
